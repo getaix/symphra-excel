@@ -1,0 +1,168 @@
+# Python字节码文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C扩展文件
+*.so
+
+# 构建和打包文件
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 锁文件
+*.lock
+requirements.txt
+
+# PyInstaller文件
+*.manifest
+*.spec
+
+# 安装日志
+pip-log.txt
+pip-delete-this-directory.txt
+
+# 测试和覆盖率报告
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# 翻译文件
+*.mo
+*.pot
+
+# Django相关
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask相关
+instance/
+.webassets-cache
+
+# Scrapy相关
+.scrapy
+
+# Sphinx文档
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# 环境变量文件
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak
+venv.bak
+
+# 编辑器设置
+.spyderproject
+.spyproject
+.ropeproject
+.idea/
+.vscode/
+
+# 操作系统文件
+.DS_Store
+
+# 临时文件
+*.tmp
+*.temp
+
+# 性能测试结果
+.benchmarks/
+
+# Symphra Excel项目特定文件
+*.xlsx
+*.xls
+*.csv
+temp/
+
+# AI助手相关文件
+.claudefiles/
+.claude/
+.qoder/
+*.claude
+*.qoder
+agents.md
+AGENTS.md
+claude.md
+CLAUDE.md
+qoder.md
+QODER.md
+
+# AI/ML相关文件
+*.h5
+*.hdf5
+*.keras
+*.onnx
+*.pb
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.mlmodel
+*.mlpackage
+*.safetensors
+models/
+model_checkpoints/
+checkpoints/
+tensorboard_logs/
+wandb/
+.mlruns
+experiments/
+training_logs/
+*.log
+*.npz
+*.npy
+data/
+datasets/
+.ipynb
+.jupyter/
+.jupyterlab/
+notebooks/
+conda-env/
+.spec-workflow/
+
+site/

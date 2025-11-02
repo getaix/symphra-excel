@@ -1,0 +1,777 @@
+"""
+Symphra Excel库的单元格样式类
+"""
+
+from __future__ import annotations
+
+from typing import Any, ClassVar
+
+from openpyxl.cell import Cell as OpenpyxlCell
+from openpyxl.styles import Alignment, Border
+from openpyxl.styles import Color as OpenpyxlColor
+from openpyxl.styles import Font, PatternFill, Protection, Side
+
+
+class Color:
+    """Excel样式的颜色表示"""
+
+    # 颜色常量 - 类型注解仅声明,实际赋值在类定义后
+    RED: ClassVar[Color]
+    YELLOW: ClassVar[Color]
+    BLACK: ClassVar[Color]
+    LIGHT_BLUE: ClassVar[Color]
+    WHITE: ClassVar[Color]
+
+    def __init__(
+        self,
+        rgb: str | None = None,
+        indexed: int | None = None,
+        auto: bool | None = None,
+        theme: int | None = None,
+        tint: float | None = None,
+    ) -> None:
+        """
+        初始化颜色
+
+        参数:
+            rgb: RGB颜色值 (例如: 'FF0000' 表示红色)
+            indexed: 索引颜色 (0-63)
+            auto: 自动颜色标志
+            theme: 主题颜色索引
+            tint: 颜色色调 (-1.0 到 1.0)
+        """
+        self.rgb = rgb
+        self.indexed = indexed
+        self.auto = auto
+        self.theme = theme
+        self.tint = tint
+
+    def to_openpyxl_color(self) -> OpenpyxlColor:
+        """转换为openpyxl Color对象"""
+        # openpyxl不接受None值，需要过滤掉
+        kwargs: dict[str, Any] = {}
+        if self.rgb is not None:
+            kwargs["rgb"] = self.rgb
+        if self.indexed is not None:
+            kwargs["indexed"] = self.indexed
+        if self.auto is not None:
+            kwargs["auto"] = self.auto
+        if self.theme is not None:
+            kwargs["theme"] = self.theme
+        if self.tint is not None:
+            kwargs["tint"] = self.tint
+        return OpenpyxlColor(**kwargs)
+
+    @classmethod
+    def from_hex(cls, hex_color: str) -> "Color":
+        """
+        从十六进制字符串创建颜色
+
+        参数:
+            hex_color: 十六进制颜色字符串 (例如: '#FF0000' 或 'FF0000')
+
+        返回:
+            Color对象
+        """
+        hex_color = hex_color.lstrip("#")
+        if len(hex_color) == 6:
+            hex_color = "FF" + hex_color  # 添加透明度通道
+        return cls(rgb=hex_color.upper())
+
+    @classmethod
+    def from_rgb(cls, r: int, g: int, b: int, a: int = 255) -> "Color":
+        """
+        从RGB值创建颜色
+
+        参数:
+            r: 红色分量 (0-255)
+            g: 绿色分量 (0-255)
+            b: 蓝色分量 (0-255)
+            a: 透明度分量 (0-255, 默认255)
+
+        返回:
+            Color对象
+        """
+        return cls(rgb=f"{a:02X}{r:02X}{g:02X}{b:02X}")
+
+
+# 初始化颜色常量
+Color.RED = Color.from_hex("FF0000")
+Color.YELLOW = Color.from_hex("FFFF00")
+Color.BLACK = Color.from_hex("000000")
+Color.LIGHT_BLUE = Color.from_hex("ADD8E6")
+Color.WHITE = Color.from_hex("FFFFFF")
+
+
+class CellStyle:
+    """全面的单元格样式类"""
+
+    def __init__(self, name: str | None = None) -> None:
+        """
+        初始化单元格样式
+
+        参数:
+            name: 样式名称，用于命名样式
+        """
+        self.name = name
+
+        # 字体属性
+        self.font_name: str | None = "Calibri"
+        self.font_size: float | None = 11
+        self.font_bold: bool | None = None
+        self.font_italic: bool | None = None
+        self.font_underline: str | None = None  # 'single', 'double', 等
+        self.font_strikethrough: bool | None = None
+        self.font_color: Color | None = None
+        self.font_vert_align: str | None = (
+            None  # 'superscript', 'subscript', 'baseline'
+        )
+
+        # 填充属性
+        self.fill_pattern: str | None = None  # 'solid', 'mediumGray', 等
+        self.fill_fg_color: Color | None = None
+        self.fill_bg_color: Color | None = None
+
+        # 边框属性
+        self.border_left: str | None = None
+        self.border_right: str | None = None
+        self.border_top: str | None = None
+        self.border_bottom: str | None = None
+        self.border_diagonal: str | None = None
+        self.border_diagonal_direction: str | None = None
+        self.border_left_color: Color | None = None
+        self.border_right_color: Color | None = None
+        self.border_top_color: Color | None = None
+        self.border_bottom_color: Color | None = None
+        self.border_diagonal_color: Color | None = None
+
+        # 对齐属性
+        self.horizontal_alignment: str | None = (
+            None  # 'general', 'left', 'center', 'right', 等
+        )
+        self.vertical_alignment: str | None = None  # 'top', 'center', 'bottom', 等
+        self.text_rotation: int | None = None  # 0-180度
+        self.wrap_text: bool | None = None
+        self.shrink_to_fit: bool | None = None
+        self.indent: int | None = None
+        self.reading_order: int | None = None
+
+        # 数字格式
+        self.number_format: str | None = None
+
+        # 保护属性
+        self.locked: bool | None = None
+        self.hidden: bool | None = None
+
+    @property
+    def background_color(self) -> Color | None:
+        """获取背景颜色 (fill_fg_color的别名)"""
+        return self.fill_fg_color
+
+    @background_color.setter
+    def background_color(self, value: str | Color | None) -> None:
+        """设置背景颜色 (fill_fg_color的别名)"""
+        if isinstance(value, str):
+            self.fill_fg_color = Color.from_hex(value)
+        else:
+            self.fill_fg_color = value
+
+    def set_font(
+        self,
+        name: str | None = None,
+        size: float | None = None,
+        bold: bool | None = None,
+        italic: bool | None = None,
+        underline: str | None = None,
+        color: str | Color | None = None,
+        strikethrough: bool | None = None,
+        vert_align: str | None = None,
+    ) -> "CellStyle":
+        """
+        设置字体属性
+
+        参数:
+            name: 字体名称
+            size: 字体大小
+            bold: 粗体标志
+            italic: 斜体标志
+            underline: 下划线样式
+            color: 字体颜色
+            strikethrough: 删除线标志
+            vert_align: 垂直对齐方式
+
+        返回:
+            Self，用于链式调用
+        """
+        if name is not None:
+            self.font_name = name
+        if size is not None:
+            self.font_size = size
+        if bold is not None:
+            self.font_bold = bold
+        if italic is not None:
+            self.font_italic = italic
+        if underline is not None:
+            self.font_underline = underline
+        if strikethrough is not None:
+            self.font_strikethrough = strikethrough
+        if vert_align is not None:
+            self.font_vert_align = vert_align
+
+        if color is not None:
+            if isinstance(color, str):
+                self.font_color = Color.from_hex(color)
+            else:
+                self.font_color = color
+
+        return self
+
+    def set_font_color(self, color: str | Color | None) -> "CellStyle":
+        """
+        设置字体颜色
+
+        参数:
+            color: 字体颜色
+
+        返回:
+            Self，用于链式调用
+        """
+        if isinstance(color, str):
+            self.font_color = Color.from_hex(color)
+        else:
+            self.font_color = color
+        return self
+
+    def set_fill(
+        self,
+        pattern: str | None = None,
+        fg_color: str | Color | None = None,
+        bg_color: str | Color | None = None,
+    ) -> "CellStyle":
+        """
+        设置填充属性
+
+        参数:
+            pattern: 填充图案
+            fg_color: 前景色
+            bg_color: 背景色
+
+        返回:
+            Self，用于链式调用
+        """
+        if pattern is not None:
+            self.fill_pattern = pattern
+
+        if fg_color is not None:
+            if isinstance(fg_color, str):
+                self.fill_fg_color = Color.from_hex(fg_color)
+            else:
+                self.fill_fg_color = fg_color
+
+        if bg_color is not None:
+            if isinstance(bg_color, str):
+                self.fill_bg_color = Color.from_hex(bg_color)
+            else:
+                self.fill_bg_color = bg_color
+
+        return self
+
+    def set_background_color(self, color: str | Color | None) -> "CellStyle":
+        """
+        设置背景颜色 (便捷方法)
+
+        参数:
+            color: 背景颜色
+
+        返回:
+            Self，用于链式调用
+        """
+        if isinstance(color, str):
+            self.fill_fg_color = Color.from_hex(color)
+        else:
+            self.fill_fg_color = color
+        return self
+
+    def set_border(
+        self,
+        left: str | None = None,
+        right: str | None = None,
+        top: str | None = None,
+        bottom: str | None = None,
+        diagonal: str | None = None,
+        diagonal_direction: str | None = None,
+        left_color: str | Color | None = None,
+        right_color: str | Color | None = None,
+        top_color: str | Color | None = None,
+        bottom_color: str | Color | None = None,
+        diagonal_color: str | Color | None = None,
+    ) -> "CellStyle":
+        """
+        Set border properties.
+
+        Args:
+            left: Left border style
+            right: Right border style
+            top: Top border style
+            bottom: Bottom border style
+            diagonal: Diagonal border style
+            diagonal_direction: Diagonal direction
+            left_color: Left border color
+            right_color: Right border color
+            top_color: Top border color
+            bottom_color: Bottom border color
+            diagonal_color: Diagonal border color
+
+        Returns:
+            Self for chaining
+        """
+        if left is not None:
+            self.border_left = left
+        if right is not None:
+            self.border_right = right
+        if top is not None:
+            self.border_top = top
+        if bottom is not None:
+            self.border_bottom = bottom
+        if diagonal is not None:
+            self.border_diagonal = diagonal
+        if diagonal_direction is not None:
+            self.border_diagonal_direction = diagonal_direction
+
+        # Handle colors
+        for color_attr, color_value in [
+            ("left_color", left_color),
+            ("right_color", right_color),
+            ("top_color", top_color),
+            ("bottom_color", bottom_color),
+            ("diagonal_color", diagonal_color),
+        ]:
+            if color_value is not None:
+                if isinstance(color_value, str):
+                    setattr(self, f"border_{color_attr}", Color.from_hex(color_value))
+                else:
+                    setattr(self, f"border_{color_attr}", color_value)
+
+        return self
+
+    def set_alignment(
+        self,
+        horizontal: str | None = None,
+        vertical: str | None = None,
+        text_rotation: int | None = None,
+        wrap_text: bool | None = None,
+        shrink_to_fit: bool | None = None,
+        indent: int | None = None,
+    ) -> "CellStyle":
+        """
+        Set alignment properties.
+
+        Args:
+            horizontal: Horizontal alignment
+            vertical: Vertical alignment
+            text_rotation: Text rotation in degrees
+            wrap_text: Wrap text flag
+            shrink_to_fit: Shrink to fit flag
+            indent: Indent level
+
+        Returns:
+            Self for chaining
+        """
+        if horizontal is not None:
+            self.horizontal_alignment = horizontal
+        if vertical is not None:
+            self.vertical_alignment = vertical
+        if text_rotation is not None:
+            self.text_rotation = text_rotation
+        if wrap_text is not None:
+            self.wrap_text = wrap_text
+        if shrink_to_fit is not None:
+            self.shrink_to_fit = shrink_to_fit
+        if indent is not None:
+            self.indent = indent
+
+        return self
+
+    def set_number_format(self, format_code: str) -> "CellStyle":
+        """
+        Set number format.
+
+        Args:
+            format_code: Number format code
+
+        Returns:
+            Self for chaining
+        """
+        self.number_format = format_code
+        return self
+
+    def set_protection(
+        self, locked: bool | None = None, hidden: bool | None = None
+    ) -> "CellStyle":
+        """
+        Set protection properties.
+
+        Args:
+            locked: Locked flag
+            hidden: Hidden flag
+
+        Returns:
+            Self for chaining
+        """
+        if locked is not None:
+            self.locked = locked
+        if hidden is not None:
+            self.hidden = hidden
+
+        return self
+
+    def _apply_font_to_cell(self, cell: OpenpyxlCell) -> None:
+        """Apply font properties to openpyxl cell."""
+        if not any(
+            [
+                self.font_name,
+                self.font_size,
+                self.font_bold,
+                self.font_italic,
+                self.font_underline,
+                self.font_strikethrough,
+                self.font_color,
+                self.font_vert_align,
+            ]
+        ):
+            return
+
+        font_kwargs: dict[str, Any] = {}
+        if self.font_name is not None:
+            font_kwargs["name"] = str(self.font_name)
+        if self.font_size is not None:
+            font_kwargs["size"] = float(self.font_size)
+        if self.font_bold is not None:
+            font_kwargs["bold"] = bool(self.font_bold)
+        if self.font_italic is not None:
+            font_kwargs["italic"] = bool(self.font_italic)
+        if self.font_underline is not None:
+            font_kwargs["underline"] = str(self.font_underline)
+        if self.font_strikethrough is not None:
+            font_kwargs["strikethrough"] = bool(self.font_strikethrough)
+        if self.font_color is not None:
+            font_kwargs["color"] = self.font_color.to_openpyxl_color()
+        if self.font_vert_align is not None:
+            font_kwargs["vertAlign"] = str(self.font_vert_align)
+
+        cell.font = Font(**font_kwargs)
+
+    def _apply_fill_to_cell(self, cell: OpenpyxlCell) -> None:
+        """Apply fill properties to openpyxl cell."""
+        if not any([self.fill_pattern, self.fill_fg_color, self.fill_bg_color]):
+            return
+
+        fill_kwargs: dict[str, Any] = {}
+        if self.fill_pattern is not None:
+            fill_kwargs["patternType"] = self.fill_pattern
+        if self.fill_fg_color is not None:
+            fill_kwargs["fgColor"] = self.fill_fg_color.to_openpyxl_color()
+        if self.fill_bg_color is not None:
+            fill_kwargs["bgColor"] = self.fill_bg_color.to_openpyxl_color()
+
+        cell.fill = PatternFill(**fill_kwargs)
+
+    def _apply_border_to_cell(self, cell: OpenpyxlCell) -> None:
+        """Apply border properties to openpyxl cell."""
+        if not any(
+            [
+                self.border_left,
+                self.border_right,
+                self.border_top,
+                self.border_bottom,
+                self.border_diagonal,
+                self.border_left_color,
+                self.border_right_color,
+                self.border_top_color,
+                self.border_bottom_color,
+                self.border_diagonal_color,
+            ]
+        ):
+            return
+
+        border_kwargs: dict[str, Any] = {}
+
+        # Create side objects
+        for side_name, side_style, side_color in [
+            ("left", self.border_left, self.border_left_color),
+            ("right", self.border_right, self.border_right_color),
+            ("top", self.border_top, self.border_top_color),
+            ("bottom", self.border_bottom, self.border_bottom_color),
+            ("diagonal", self.border_diagonal, self.border_diagonal_color),
+        ]:
+            if side_style is not None or side_color is not None:
+                side_kwargs: dict[str, Any] = {}
+                if side_style is not None:
+                    side_kwargs["border_style"] = side_style
+                if side_color is not None:
+                    side_kwargs["color"] = side_color.to_openpyxl_color()
+
+                border_kwargs[side_name] = Side(**side_kwargs)
+
+        if self.border_diagonal_direction is not None:
+            border_kwargs["diagonalUp"] = (
+                "up" in self.border_diagonal_direction.lower()
+            )
+            border_kwargs["diagonalDown"] = (
+                "down" in self.border_diagonal_direction.lower()
+            )
+
+        cell.border = Border(**border_kwargs)
+
+    def _apply_alignment_to_cell(self, cell: OpenpyxlCell) -> None:
+        """Apply alignment properties to openpyxl cell."""
+        if not any(
+            [
+                self.horizontal_alignment,
+                self.vertical_alignment,
+                self.text_rotation,
+                self.wrap_text,
+                self.shrink_to_fit,
+                self.indent,
+                self.reading_order,
+            ]
+        ):
+            return
+
+        alignment_kwargs: dict[str, Any] = {}
+        if self.horizontal_alignment is not None:
+            alignment_kwargs["horizontal"] = str(self.horizontal_alignment)
+        if self.vertical_alignment is not None:
+            alignment_kwargs["vertical"] = str(self.vertical_alignment)
+        if self.text_rotation is not None:
+            alignment_kwargs["text_rotation"] = int(self.text_rotation)
+        if self.wrap_text is not None:
+            alignment_kwargs["wrap_text"] = bool(self.wrap_text)
+        if self.shrink_to_fit is not None:
+            alignment_kwargs["shrink_to_fit"] = bool(self.shrink_to_fit)
+        if self.indent is not None:
+            alignment_kwargs["indent"] = int(self.indent)
+        if self.reading_order is not None:
+            alignment_kwargs["readingOrder"] = int(self.reading_order)
+
+        cell.alignment = Alignment(**alignment_kwargs)
+
+    def _apply_protection_to_cell(self, cell: OpenpyxlCell) -> None:
+        """Apply protection properties to openpyxl cell."""
+        if self.locked is not None or self.hidden is not None:
+            protection_kwargs: dict[str, Any] = {}
+            if self.locked is not None:
+                protection_kwargs["locked"] = self.locked
+            if self.hidden is not None:
+                protection_kwargs["hidden"] = self.hidden
+
+            cell.protection = Protection(**protection_kwargs)
+
+    def apply_to_cell(self, cell: OpenpyxlCell) -> None:
+        """
+        Apply style to openpyxl cell.
+
+        Args:
+            cell: Openpyxl cell object
+        """
+        # Apply all style properties
+        self._apply_font_to_cell(cell)
+        self._apply_fill_to_cell(cell)
+        self._apply_border_to_cell(cell)
+        self._apply_alignment_to_cell(cell)
+        
+        # Apply number format
+        if self.number_format is not None:
+            cell.number_format = self.number_format
+            
+        # Apply protection
+        self._apply_protection_to_cell(cell)
+
+    def copy(self) -> "CellStyle":
+        """
+        Create a copy of this style.
+
+        Returns:
+            Copied CellStyle object
+        """
+        new_style = CellStyle(self.name)
+
+        # Copy all attributes
+        for attr_name in dir(self):
+            if not attr_name.startswith("_") and hasattr(self, attr_name):
+                attr_value = getattr(self, attr_name)
+                if not callable(attr_value):
+                    setattr(new_style, attr_name, attr_value)
+
+        return new_style
+
+    @classmethod
+    def from_dict(cls, style_dict: dict[str, Any]) -> "CellStyle":
+        """
+        Create style from dictionary.
+
+        Args:
+            style_dict: Style configuration dictionary
+
+        Returns:
+            CellStyle object
+        """
+        style = cls()
+
+        # Font settings
+        if "font" in style_dict:
+            font_config = style_dict["font"]
+            style.set_font(**font_config)
+
+        # Fill settings
+        if "fill" in style_dict:
+            fill_config = style_dict["fill"]
+            style.set_fill(**fill_config)
+
+        # Border settings
+        if "border" in style_dict:
+            border_config = style_dict["border"]
+            style.set_border(**border_config)
+
+        # Alignment settings
+        if "alignment" in style_dict:
+            alignment_config = style_dict["alignment"]
+            style.set_alignment(**alignment_config)
+
+        # Other settings
+        if "number_format" in style_dict:
+            style.number_format = style_dict["number_format"]
+
+        if "protection" in style_dict:
+            protection_config = style_dict["protection"]
+            style.set_protection(**protection_config)
+
+        return style
+
+    def _get_font_dict(self) -> dict[str, Any]:
+        """Get font configuration dictionary."""
+        font_config: dict[str, Any] = {}
+        if self.font_name is not None:
+            font_config["name"] = str(self.font_name)
+        if self.font_size is not None:
+            font_config["size"] = float(self.font_size)
+        if self.font_bold is not None:
+            font_config["bold"] = bool(self.font_bold)
+        if self.font_italic is not None:
+            font_config["italic"] = bool(self.font_italic)
+        if self.font_underline is not None:
+            font_config["underline"] = str(self.font_underline)
+        if self.font_strikethrough is not None:
+            font_config["strikethrough"] = bool(self.font_strikethrough)
+        if self.font_color is not None:
+            font_config["color"] = self.font_color.rgb
+        if self.font_vert_align is not None:
+            font_config["vert_align"] = str(self.font_vert_align)
+        return font_config
+
+    def _get_fill_dict(self) -> dict[str, Any]:
+        """Get fill configuration dictionary."""
+        fill_config: dict[str, Any] = {}
+        if self.fill_pattern is not None:
+            fill_config["pattern"] = self.fill_pattern
+        if self.fill_fg_color is not None:
+            fill_config["fg_color"] = self.fill_fg_color.rgb
+        if self.fill_bg_color is not None:
+            fill_config["bg_color"] = self.fill_bg_color.rgb
+        return fill_config
+
+    def _get_border_dict(self) -> dict[str, Any]:
+        """Get border configuration dictionary."""
+        border_config: dict[str, Any] = {}
+        if self.border_left is not None:
+            border_config["left"] = self.border_left
+        if self.border_right is not None:
+            border_config["right"] = self.border_right
+        if self.border_top is not None:
+            border_config["top"] = self.border_top
+        if self.border_bottom is not None:
+            border_config["bottom"] = self.border_bottom
+        if self.border_diagonal is not None:
+            border_config["diagonal"] = self.border_diagonal
+        if self.border_diagonal_direction is not None:
+            border_config["diagonal_direction"] = self.border_diagonal_direction
+
+        # Border colors
+        if self.border_left_color is not None:
+            border_config["left_color"] = self.border_left_color.rgb
+        if self.border_right_color is not None:
+            border_config["right_color"] = self.border_right_color.rgb
+        if self.border_top_color is not None:
+            border_config["top_color"] = self.border_top_color.rgb
+        if self.border_bottom_color is not None:
+            border_config["bottom_color"] = self.border_bottom_color.rgb
+        if self.border_diagonal_color is not None:
+            border_config["diagonal_color"] = self.border_diagonal_color.rgb
+
+        return border_config
+
+    def _get_alignment_dict(self) -> dict[str, Any]:
+        """Get alignment configuration dictionary."""
+        alignment_config: dict[str, Any] = {}
+        if self.horizontal_alignment is not None:
+            alignment_config["horizontal"] = str(self.horizontal_alignment)
+        if self.vertical_alignment is not None:
+            alignment_config["vertical"] = str(self.vertical_alignment)
+        if self.text_rotation is not None:
+            alignment_config["text_rotation"] = int(self.text_rotation)
+        if self.wrap_text is not None:
+            alignment_config["wrap_text"] = bool(self.wrap_text)
+        if self.shrink_to_fit is not None:
+            alignment_config["shrink_to_fit"] = bool(self.shrink_to_fit)
+        if self.indent is not None:
+            alignment_config["indent"] = int(self.indent)
+        return alignment_config
+
+    def _get_protection_dict(self) -> dict[str, Any]:
+        """Get protection configuration dictionary."""
+        protection_config: dict[str, bool] = {}
+        if self.locked is not None:
+            protection_config["locked"] = bool(self.locked)
+        if self.hidden is not None:
+            protection_config["hidden"] = bool(self.hidden)
+        return protection_config
+
+    def to_dict(self) -> dict[str, Any]:
+        """
+        Convert style to dictionary.
+
+        Returns:
+            Style configuration dictionary
+        """
+        result: dict[str, Any] = {}
+
+        # Font settings
+        font_config = self._get_font_dict()
+        if font_config:
+            result["font"] = font_config
+
+        # Fill settings
+        fill_config = self._get_fill_dict()
+        if fill_config:
+            result["fill"] = fill_config
+
+        # Border settings
+        border_config = self._get_border_dict()
+        if border_config:
+            result["border"] = border_config
+
+        # Alignment settings
+        alignment_config = self._get_alignment_dict()
+        if alignment_config:
+            result["alignment"] = alignment_config
+
+        # Other settings
+        if self.number_format is not None:
+            result["number_format"] = self.number_format
+
+        # Protection settings
+        protection_config = self._get_protection_dict()
+        if protection_config:
+            result["protection"] = protection_config
+
+        return result

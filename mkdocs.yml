@@ -1,0 +1,172 @@
+site_name: Symphra Excel
+site_description: 高性能Python Excel处理库
+site_author: getaix
+site_url: https://getaix.github.io/symphra-excel
+
+repo_name: getaix/symphra-excel
+repo_url: https://github.com/getaix/symphra-excel
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: zh
+  palette:
+  # 亮色模式
+  - scheme: default
+    primary: indigo
+    accent: indigo
+    toggle:
+      icon: material/brightness-7
+      name: 切换到暗色模式
+  # 暗色模式
+  - scheme: slate
+    primary: indigo
+    accent: indigo
+    toggle:
+      icon: material/brightness-4
+      name: 切换到亮色模式
+  features:
+  - navigation.instant
+  - navigation.tracking
+  - navigation.tabs
+  - navigation.tabs.sticky
+  - navigation.sections
+  - navigation.expand
+  - navigation.top
+  - search.suggest
+  - search.highlight
+  - search.share
+  - content.code.copy
+  - content.code.annotate
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+- search:
+    lang:
+    - zh
+    - en
+- mkdocstrings:
+    handlers:
+      python:
+        options:
+          docstring_style: google
+          show_source: true
+          show_root_heading: true
+          show_root_full_path: false
+          show_symbol_type_heading: true
+          show_symbol_type_toc: true
+          members_order: source
+          inherited_members: true
+          filters:
+          - "!^_"
+- autorefs
+
+markdown_extensions:
+- admonition
+- pymdownx.details
+- pymdownx.superfences
+- pymdownx.tabbed:
+    alternate_style: true
+- pymdownx.highlight:
+    anchor_linenums: true
+- pymdownx.inlinehilite
+- pymdownx.snippets
+- pymdownx.emoji:
+    emoji_index: !!python/name:material.extensions.emoji.twemoji ""
+    emoji_generator: !!python/name:material.extensions.emoji.to_svg ""
+- toc:
+    permalink: true
+- tables
+- attr_list
+- md_in_html
+
+nav:
+- 首页: index.md
+- 快速开始:
+  - 安装: getting-started/installation.md
+  - 5分钟入门: getting-started/quickstart.md
+  - 核心概念: getting-started/core-concepts.md
+- 用户指南:
+  - 基础操作:
+    - 创建和保存工作簿: guide/basics/workbook.md
+    - 工作表操作: guide/basics/worksheet.md
+    - 单元格操作: guide/basics/cells.md
+    - 行列操作: guide/basics/rows-columns.md
+  - 样式系统:
+    - 样式概述: guide/styling/overview.md
+    - 字体样式: guide/styling/fonts.md
+    - 颜色和填充: guide/styling/colors.md
+    - 边框: guide/styling/borders.md
+    - 对齐: guide/styling/alignment.md
+    - 预定义样式: guide/styling/predefined.md
+  - 模板引擎:
+    - 模板概述: guide/templates/overview.md
+    - 模板语法: guide/templates/syntax.md
+    - 变量和循环: guide/templates/variables.md
+    - 条件控制: guide/templates/conditions.md
+    - 图片占位符: guide/templates/images.md
+    - 高级语法: guide/templates/advanced-syntax.md
+  - 工具模块:
+    - 格式修复工具: guide/utils/format-fix.md
+  - 图片处理:
+    - 插入图片: guide/images/insert.md
+    - 图片优化: guide/images/optimization.md
+    - 批量处理: guide/images/batch.md
+  - 异步处理:
+    - 异步API: guide/async/api.md
+    - 批量处理: guide/async/batch.md
+  - 内存优化:
+    - 内存管理: guide/memory/management.md
+    - 大数据处理: guide/memory/large-data.md
+    - 性能优化: guide/memory/performance.md
+- API参考:
+  - 核心模块:
+    - Workbook: api/core/workbook.md
+    - Worksheet: api/core/worksheet.md
+  - 样式模块:
+    - CellStyle: api/styles/cell-style.md
+    - 样式组件: api/styles/components.md
+    - 预定义样式: guide/styles/predefined.md
+  - 模板模块:
+    - TemplateWorkbook: api/templates/template-workbook.md
+  - 图片模块:
+    - ExcelImage: api/images/excel-image.md
+    - ImageProcessor: api/images/image-processor.md
+  - 异步模块:
+    - AsyncWorkbook: api/async/async-workbook.md
+    - AsyncWorksheet: api/async/async-worksheet.md
+  - 内存模块:
+    - InMemoryWorkbook: guide/memory/in-memory.md
+    - MemoryOptimizedWorkbook: api/memory/optimized.md
+  - 工具模块:
+    - 验证器: api/utils/validators.md
+    - 异常处理: api/utils/exceptions.md
+    - 辅助函数: api/utils/helpers.md
+    - 类型定义: api/utils/type-definitions.md
+- 最佳实践:
+  - 性能优化: best-practices/performance.md
+  - 内存管理: best-practices/memory.md
+  - 错误处理: best-practices/error-handling.md
+  - 测试策略: best-practices/testing.md
+- 示例:
+  - 基础示例: examples/basic.md
+  - 样式示例: examples/styling.md
+  - 模板示例: examples/templates.md
+  - 异步示例: examples/async.md
+  - 综合示例: examples/comprehensive.md
+- 常见问题: faq.md
+- 更新日志: changelog.md
+- 关于:
+  - 项目介绍: about/project.md
+  - 贡献指南: about/contributing.md
+  - 许可证: about/license.md
+
+extra:
+  social:
+  - icon: fontawesome/brands/github
+    link: https://github.com/getaix/symphra-excel
+  - icon: fontawesome/brands/python
+    link: https://pypi.org/project/symphra-excel/
+
+copyright: Copyright &copy; 2024 Symphra Excel Team
